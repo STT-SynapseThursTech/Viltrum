@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:viltrum/core/theme/app_theme.dart';
 import 'package:viltrum/features/calculator/calculator.dart';
 
 void main() {
@@ -13,11 +14,7 @@ class VitrumCoreApp extends StatelessWidget {
     return MaterialApp(
       title: 'Vitrum Core',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFD32F2F)),
-        fontFamily: 'Roboto',
-        useMaterial3: true,
-      ),
+      theme: AppTheme.light,
       home: const CalculatorView(),
     );
   }

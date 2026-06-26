@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:viltrum/core/constants/app_colors.dart';
 
 class VitrumBottomNavigationBar extends StatelessWidget {
   const VitrumBottomNavigationBar({
@@ -9,11 +10,6 @@ class VitrumBottomNavigationBar extends StatelessWidget {
 
   final int currentIndex;
   final ValueChanged<int>? onDestinationSelected;
-
-  static const _borderColor = Color(0xFFE5E7EB);
-  static const _activeColor = Color(0xFFB7C0FF);
-  static const _activeTextColor = Color(0xFF26358C);
-  static const _inactiveTextColor = Color(0xFF1F2937);
 
   static const _items = [
     _VitrumNavDestination(icon: Icons.home_outlined, label: 'Home'),
@@ -32,7 +28,7 @@ class VitrumBottomNavigationBar extends StatelessWidget {
     return DecoratedBox(
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(top: BorderSide(color: _borderColor)),
+        border: Border(top: BorderSide(color: AppColors.border)),
       ),
       child: SafeArea(
         top: false,
@@ -92,7 +88,7 @@ class _VitrumNavigationItem extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
             decoration: selected
                 ? BoxDecoration(
-                    color: VitrumBottomNavigationBar._activeColor,
+                    color: AppColors.navActive,
                     borderRadius: BorderRadius.circular(24),
                   )
                 : null,
@@ -103,9 +99,7 @@ class _VitrumNavigationItem extends StatelessWidget {
                 Icon(
                   destination.icon,
                   size: 19,
-                  color: selected
-                      ? VitrumBottomNavigationBar._activeTextColor
-                      : VitrumBottomNavigationBar._inactiveTextColor,
+                  color: selected ? AppColors.darkBlue : AppColors.textDark,
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -114,9 +108,7 @@ class _VitrumNavigationItem extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: selected
-                        ? VitrumBottomNavigationBar._activeTextColor
-                        : VitrumBottomNavigationBar._inactiveTextColor,
+                    color: selected ? AppColors.darkBlue : AppColors.textDark,
                     fontSize: selected ? 9.5 : 9,
                     fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
                     letterSpacing: 0,

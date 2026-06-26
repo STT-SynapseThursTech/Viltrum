@@ -1,14 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:viltrum/core/constants/app_colors.dart';
 
 class VitrumAppBar extends StatelessWidget implements PreferredSizeWidget {
   const VitrumAppBar({super.key, this.title = 'Vitrum Core'});
 
   final String title;
-
-  static const _backgroundColor = Color(0xFFF4F6FB);
-  static const _primaryRed = Color(0xFFD32F2F);
-  static const _borderColor = Color(0xFFF0D8D8);
-  static const _avatarColor = Color(0xFFE9EFFF);
 
   @override
   Size get preferredSize => const Size.fromHeight(50);
@@ -16,8 +12,8 @@ class VitrumAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      backgroundColor: _backgroundColor,
-      surfaceTintColor: _backgroundColor,
+      backgroundColor: AppColors.background,
+      surfaceTintColor: AppColors.background,
       elevation: 0,
       centerTitle: false,
       titleSpacing: 0,
@@ -25,12 +21,16 @@ class VitrumAppBar extends StatelessWidget implements PreferredSizeWidget {
       leading: IconButton(
         tooltip: 'Menu',
         onPressed: () {},
-        icon: const Icon(Icons.menu_rounded, color: _primaryRed, size: 22),
+        icon: const Icon(
+          Icons.menu_rounded,
+          color: AppColors.primaryRed,
+          size: 22,
+        ),
       ),
       title: Text(
         title,
         style: const TextStyle(
-          color: _primaryRed,
+          color: AppColors.primaryRed,
           fontSize: 20,
           fontWeight: FontWeight.w800,
           letterSpacing: 0,
@@ -41,7 +41,7 @@ class VitrumAppBar extends StatelessWidget implements PreferredSizeWidget {
           padding: const EdgeInsets.only(right: 12),
           child: CircleAvatar(
             radius: 17,
-            backgroundColor: _avatarColor,
+            backgroundColor: AppColors.avatarBackground,
             child: IconButton(
               tooltip: 'Profile',
               padding: EdgeInsets.zero,
@@ -57,7 +57,7 @@ class VitrumAppBar extends StatelessWidget implements PreferredSizeWidget {
       ],
       bottom: const PreferredSize(
         preferredSize: Size.fromHeight(1),
-        child: Divider(height: 1, thickness: 1, color: _borderColor),
+        child: Divider(height: 1, thickness: 1, color: AppColors.appBarBorder),
       ),
     );
   }
