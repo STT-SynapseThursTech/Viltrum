@@ -4,6 +4,7 @@ import 'package:viltrum/features/calculator/presentation/widgets/calculator_card
 import 'package:viltrum/features/calculator/presentation/widgets/calculator_form_fields.dart';
 import 'package:viltrum/features/calculator/presentation/widgets/calculator_info_box.dart';
 import 'package:viltrum/features/calculator/presentation/widgets/calculator_tabs.dart';
+import 'package:viltrum/features/calculator/presentation/widgets/calculator_visual_selector.dart';
 
 class CalculatorSpecificationsCard extends StatelessWidget {
   const CalculatorSpecificationsCard({
@@ -11,17 +12,19 @@ class CalculatorSpecificationsCard extends StatelessWidget {
     required this.viewModel,
     required this.heightController,
     required this.widthController,
-    required this.thicknessController,
     required this.quantityController,
-    required this.perimeterController,
+    required this.frameHeightController,
+    required this.frameWidthController,
+    required this.frameQuantityController,
   });
 
   final CalculatorViewModel viewModel;
   final TextEditingController heightController;
   final TextEditingController widthController;
-  final TextEditingController thicknessController;
   final TextEditingController quantityController;
-  final TextEditingController perimeterController;
+  final TextEditingController frameHeightController;
+  final TextEditingController frameWidthController;
+  final TextEditingController frameQuantityController;
 
   @override
   Widget build(BuildContext context) {
@@ -46,13 +49,14 @@ class CalculatorSpecificationsCard extends StatelessWidget {
                     viewModel: viewModel,
                     heightController: heightController,
                     widthController: widthController,
-                    thicknessController: thicknessController,
                     quantityController: quantityController,
                   )
                 : _FrameInputs(
                     key: const ValueKey('frame-inputs'),
                     viewModel: viewModel,
-                    perimeterController: perimeterController,
+                    frameHeightController: frameHeightController,
+                    frameWidthController: frameWidthController,
+                    frameQuantityController: frameQuantityController,
                   ),
           ),
         ],
@@ -67,14 +71,12 @@ class _PanelInputs extends StatelessWidget {
     required this.viewModel,
     required this.heightController,
     required this.widthController,
-    required this.thicknessController,
     required this.quantityController,
   });
 
   final CalculatorViewModel viewModel;
   final TextEditingController heightController;
   final TextEditingController widthController;
-  final TextEditingController thicknessController;
   final TextEditingController quantityController;
 
   @override
@@ -82,34 +84,37 @@ class _PanelInputs extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CalculatorDropdownField(
-          label: 'Glass Type',
+        CalculatorSelectionField(
+          label: 'Tipo de vidrio',
           value: viewModel.glassType,
-          items: viewModel.glassTypes,
-          onChanged: viewModel.setGlassType,
+          onTap: () async {
+            final selected = await showGlassOptionSelector(
+              context: context,
+              categories: viewModel.glassCategories,
+              options: viewModel.glassOptions,
+              selectedOption: viewModel.glassOption,
+            );
+
+            if (selected != null) {
+              viewModel.setGlassOption(selected);
+            }
+          },
         ),
         const SizedBox(height: 14),
         CalculatorTextInput(
-          label: 'Height (mm)',
-          controller: heightController,
-          onChanged: viewModel.setHeight,
-        ),
-        const SizedBox(height: 14),
-        CalculatorTextInput(
-          label: 'Width (mm)',
+          label: 'Ancho (cm)',
           controller: widthController,
           onChanged: viewModel.setWidth,
         ),
         const SizedBox(height: 14),
         CalculatorTextInput(
-          label: 'Thickness (mm)',
-          controller: thicknessController,
-          suffixText: 'mm',
-          onChanged: viewModel.setThickness,
+          label: 'Alto (cm)',
+          controller: heightController,
+          onChanged: viewModel.setHeight,
         ),
         const SizedBox(height: 14),
         CalculatorTextInput(
-          label: 'Quantity',
+          label: 'Cantidad',
           controller: quantityController,
           textInputAction: TextInputAction.done,
           onChanged: viewModel.setQuantity,
@@ -117,7 +122,7 @@ class _PanelInputs extends StatelessWidget {
         const SizedBox(height: 19),
         const CalculatorInfoBox(
           text:
-              'Dimensions must be exact. Tolerance is ±1mm. Edging and drilling options will add to the final processing time.',
+              'Las dimensiones deben ser exactas. El grosor se toma del tipo de vidrio seleccionado.',
         ),
       ],
     );
@@ -128,22 +133,36 @@ class _FrameInputs extends StatelessWidget {
   const _FrameInputs({
     super.key,
     required this.viewModel,
-    required this.perimeterController,
+    required this.frameHeightController,
+    required this.frameWidthController,
+    required this.frameQuantityController,
   });
 
   final CalculatorViewModel viewModel;
-  final TextEditingController perimeterController;
+  final TextEditingController frameHeightController;
+  final TextEditingController frameWidthController;
+  final TextEditingController frameQuantityController;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CalculatorDropdownField(
+        CalculatorSelectionField(
           label: 'Tipo de Material',
           value: viewModel.materialType,
-          items: viewModel.materialTypes,
-          onChanged: viewModel.setMaterialType,
+          onTap: () async {
+            final selected = await showFrameMaterialSelector(
+              context: context,
+              categories: viewModel.frameMaterialCategories,
+              options: viewModel.frameMaterialOptions,
+              selectedOption: viewModel.frameMaterialOption,
+            );
+
+            if (selected != null) {
+              viewModel.setFrameMaterialOption(selected);
+            }
+          },
         ),
         const SizedBox(height: 14),
         CalculatorDropdownField(
@@ -154,17 +173,22 @@ class _FrameInputs extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         CalculatorTextInput(
-          label: 'Perímetro Total (mm)',
-          controller: perimeterController,
-          hintText: 'e.g. 4000',
-          onChanged: viewModel.setPerimeter,
+          label: 'Ancho (cm)',
+          controller: frameWidthController,
+          onChanged: viewModel.setFrameWidth,
         ),
         const SizedBox(height: 14),
-        CalculatorDropdownField(
-          label: 'Acabado / Color',
-          value: viewModel.finishColor,
-          items: viewModel.finishColors,
-          onChanged: viewModel.setFinishColor,
+        CalculatorTextInput(
+          label: 'Alto (cm)',
+          controller: frameHeightController,
+          onChanged: viewModel.setFrameHeight,
+        ),
+        const SizedBox(height: 14),
+        CalculatorTextInput(
+          label: 'Cantidad',
+          controller: frameQuantityController,
+          textInputAction: TextInputAction.done,
+          onChanged: viewModel.setFrameQuantity,
         ),
       ],
     );

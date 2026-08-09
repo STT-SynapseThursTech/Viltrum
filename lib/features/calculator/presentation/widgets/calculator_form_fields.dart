@@ -90,6 +90,60 @@ class CalculatorDropdownField extends StatelessWidget {
   }
 }
 
+class CalculatorSelectionField extends StatelessWidget {
+  const CalculatorSelectionField({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
+
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return _CalculatorFieldShell(
+      label: label,
+      child: Semantics(
+        button: true,
+        label: label,
+        value: value,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(6),
+          onTap: onTap,
+          child: InputDecorator(
+            decoration: _fieldDecoration(),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.black,
+                      fontSize: 14,
+                      letterSpacing: 0,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  color: CalculatorColors.textMuted,
+                  size: 20,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _CalculatorFieldShell extends StatelessWidget {
   const _CalculatorFieldShell({required this.label, required this.child});
 

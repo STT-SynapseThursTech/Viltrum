@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:viltrum/features/calculator/data/datasources/calculator_defaults_data_source.dart';
+import 'package:viltrum/features/calculator/domain/entities/calculator_selection_options.dart';
 import 'package:viltrum/features/calculator/domain/entities/glass_calculator_estimate.dart';
 import 'package:viltrum/features/calculator/domain/entities/glass_calculator_input.dart';
 import 'package:viltrum/features/calculator/domain/use_cases/calculate_glass_estimate.dart';
@@ -17,16 +18,15 @@ class CalculatorViewModel extends ChangeNotifier {
     final initialInput = _defaultsDataSource.initialInput;
     _includePanel = initialInput.includePanel;
     _includeFrame = initialInput.includeFrame;
-    _glassType = initialInput.glassType;
-    _heightText = _formatNumber(initialInput.heightMm);
-    _widthText = _formatNumber(initialInput.widthMm);
-    _thicknessText = _formatNumber(initialInput.thicknessMm);
+    _glassOption = initialInput.glassOption;
+    _panelHeightText = _formatNumber(initialInput.panelHeightCm);
+    _panelWidthText = _formatNumber(initialInput.panelWidthCm);
     _quantityText = initialInput.quantity.toString();
-    _materialType = initialInput.materialType;
+    _frameMaterialOption = initialInput.frameMaterialOption;
     _profileType = initialInput.profileType;
-    _perimeterText = initialInput.perimeterTotalMm > 0
-        ? _formatNumber(initialInput.perimeterTotalMm)
-        : '';
+    _frameHeightText = _formatNumber(initialInput.frameHeightCm);
+    _frameWidthText = _formatNumber(initialInput.frameWidthCm);
+    _frameQuantityText = initialInput.frameQuantity.toString();
     _finishColor = initialInput.finishColor;
     _estimate = _calculateGlassEstimate(_buildInput());
   }
@@ -39,21 +39,27 @@ class CalculatorViewModel extends ChangeNotifier {
   late bool _includePanel;
   late bool _includeFrame;
 
-  late String _glassType;
-  late String _heightText;
-  late String _widthText;
-  late String _thicknessText;
+  late GlassOption _glassOption;
+  late String _panelHeightText;
+  late String _panelWidthText;
   late String _quantityText;
 
-  late String _materialType;
+  late FrameMaterialOption _frameMaterialOption;
   late String _profileType;
-  late String _perimeterText;
+  late String _frameHeightText;
+  late String _frameWidthText;
+  late String _frameQuantityText;
   late String _finishColor;
 
   late GlassCalculatorEstimate _estimate;
 
-  List<String> get glassTypes => _defaultsDataSource.glassTypes;
-  List<String> get materialTypes => _defaultsDataSource.materialTypes;
+  List<GlassCategory> get glassCategories =>
+      _defaultsDataSource.glassCategories;
+  List<GlassOption> get glassOptions => _defaultsDataSource.glassOptions;
+  List<FrameMaterialCategory> get frameMaterialCategories =>
+      _defaultsDataSource.frameMaterialCategories;
+  List<FrameMaterialOption> get frameMaterialOptions =>
+      _defaultsDataSource.frameMaterialOptions;
   List<String> get profileTypes => _defaultsDataSource.profileTypes;
   List<String> get finishColors => _defaultsDataSource.finishColors;
 
@@ -62,25 +68,28 @@ class CalculatorViewModel extends ChangeNotifier {
   bool get includePanel => _includePanel;
   bool get includeFrame => _includeFrame;
 
-  String get glassType => _glassType;
-  String get heightText => _heightText;
-  String get widthText => _widthText;
-  String get thicknessText => _thicknessText;
+  GlassOption get glassOption => _glassOption;
+  String get glassType => _glassOption.label;
+  String get heightText => _panelHeightText;
+  String get widthText => _panelWidthText;
   String get quantityText => _quantityText;
 
-  String get materialType => _materialType;
+  FrameMaterialOption get frameMaterialOption => _frameMaterialOption;
+  String get materialType => _frameMaterialOption.label;
   String get profileType => _profileType;
-  String get perimeterText => _perimeterText;
+  String get frameHeightText => _frameHeightText;
+  String get frameWidthText => _frameWidthText;
+  String get frameQuantityText => _frameQuantityText;
   String get finishColor => _finishColor;
 
   GlassCalculatorEstimate get estimate => _estimate;
 
   String get areaPerUnitText =>
-      '${_estimate.areaPerUnitM2.toStringAsFixed(2)} m²';
+      '${_estimate.areaPerUnitM2.toStringAsFixed(2)} m2';
 
-  String get totalAreaText => '${_estimate.totalAreaM2.toStringAsFixed(2)} m²';
+  String get totalAreaText => '${_estimate.totalAreaM2.toStringAsFixed(2)} m2';
 
-  String get totalAreaLabel => 'Área total (${_quantityForLabel()} unid.)';
+  String get totalAreaLabel => 'Area total (${_quantityForLabel()} unid.)';
 
   String get estimatedWeightText =>
       '${_estimate.estimatedWeightKg.toStringAsFixed(1)} kg';
@@ -116,27 +125,22 @@ class CalculatorViewModel extends ChangeNotifier {
     _recalculate();
   }
 
-  void setGlassType(String? value) {
-    if (value == null || value == _glassType) {
+  void setGlassOption(GlassOption option) {
+    if (option.id == _glassOption.id) {
       return;
     }
 
-    _glassType = value;
-    notifyListeners();
+    _glassOption = option;
+    _recalculate();
   }
 
   void setHeight(String value) {
-    _heightText = value;
+    _panelHeightText = value;
     _recalculate();
   }
 
   void setWidth(String value) {
-    _widthText = value;
-    _recalculate();
-  }
-
-  void setThickness(String value) {
-    _thicknessText = value;
+    _panelWidthText = value;
     _recalculate();
   }
 
@@ -145,13 +149,13 @@ class CalculatorViewModel extends ChangeNotifier {
     _recalculate();
   }
 
-  void setMaterialType(String? value) {
-    if (value == null || value == _materialType) {
+  void setFrameMaterialOption(FrameMaterialOption option) {
+    if (option.id == _frameMaterialOption.id) {
       return;
     }
 
-    _materialType = value;
-    notifyListeners();
+    _frameMaterialOption = option;
+    _recalculate();
   }
 
   void setProfileType(String? value) {
@@ -163,8 +167,18 @@ class CalculatorViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setPerimeter(String value) {
-    _perimeterText = value;
+  void setFrameHeight(String value) {
+    _frameHeightText = value;
+    _recalculate();
+  }
+
+  void setFrameWidth(String value) {
+    _frameWidthText = value;
+    _recalculate();
+  }
+
+  void setFrameQuantity(String value) {
+    _frameQuantityText = value;
     _recalculate();
   }
 
@@ -186,14 +200,15 @@ class CalculatorViewModel extends ChangeNotifier {
     return GlassCalculatorInput(
       includePanel: _includePanel,
       includeFrame: _includeFrame,
-      glassType: _glassType,
-      heightMm: _parseDouble(_heightText),
-      widthMm: _parseDouble(_widthText),
-      thicknessMm: _parseDouble(_thicknessText),
+      glassOption: _glassOption,
+      panelHeightCm: _parseDouble(_panelHeightText),
+      panelWidthCm: _parseDouble(_panelWidthText),
       quantity: _parseInt(_quantityText),
-      materialType: _materialType,
+      frameMaterialOption: _frameMaterialOption,
       profileType: _profileType,
-      perimeterTotalMm: _parseDouble(_perimeterText),
+      frameHeightCm: _parseDouble(_frameHeightText),
+      frameWidthCm: _parseDouble(_frameWidthText),
+      frameQuantity: _parseInt(_frameQuantityText),
       finishColor: _finishColor,
     );
   }

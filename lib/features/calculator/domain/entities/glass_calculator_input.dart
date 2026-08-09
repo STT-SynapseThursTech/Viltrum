@@ -1,27 +1,31 @@
+import 'package:viltrum/features/calculator/domain/entities/calculator_selection_options.dart';
+
 class GlassCalculatorInput {
   const GlassCalculatorInput({
     required this.includePanel,
     required this.includeFrame,
-    required this.glassType,
-    required this.heightMm,
-    required this.widthMm,
-    required this.thicknessMm,
+    required this.glassOption,
+    required this.panelHeightCm,
+    required this.panelWidthCm,
     required this.quantity,
-    required this.materialType,
+    required this.frameMaterialOption,
     required this.profileType,
-    required this.perimeterTotalMm,
+    required this.frameHeightCm,
+    required this.frameWidthCm,
+    required this.frameQuantity,
     required this.finishColor,
   });
 
   final bool includePanel;
   final bool includeFrame;
-  final String glassType;
-  final double heightMm;
-  final double widthMm;
-  final double thicknessMm;
+  final GlassOption glassOption;
+  final double panelHeightCm;
+  final double panelWidthCm;
   final int quantity;
-  final String materialType;
+  final FrameMaterialOption frameMaterialOption;
   final String profileType;
-  final double perimeterTotalMm;
+  final double frameHeightCm;
+  final double frameWidthCm;
+  final int frameQuantity;
   final String finishColor;
 }

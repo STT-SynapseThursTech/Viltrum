@@ -22,9 +22,10 @@ class _CalculatorViewState extends State<CalculatorView> {
 
   late final TextEditingController _heightController;
   late final TextEditingController _widthController;
-  late final TextEditingController _thicknessController;
   late final TextEditingController _quantityController;
-  late final TextEditingController _perimeterController;
+  late final TextEditingController _frameHeightController;
+  late final TextEditingController _frameWidthController;
+  late final TextEditingController _frameQuantityController;
 
   @override
   void initState() {
@@ -34,12 +35,15 @@ class _CalculatorViewState extends State<CalculatorView> {
 
     _heightController = TextEditingController(text: _viewModel.heightText);
     _widthController = TextEditingController(text: _viewModel.widthText);
-    _thicknessController = TextEditingController(
-      text: _viewModel.thicknessText,
-    );
     _quantityController = TextEditingController(text: _viewModel.quantityText);
-    _perimeterController = TextEditingController(
-      text: _viewModel.perimeterText,
+    _frameHeightController = TextEditingController(
+      text: _viewModel.frameHeightText,
+    );
+    _frameWidthController = TextEditingController(
+      text: _viewModel.frameWidthText,
+    );
+    _frameQuantityController = TextEditingController(
+      text: _viewModel.frameQuantityText,
     );
   }
 
@@ -47,9 +51,10 @@ class _CalculatorViewState extends State<CalculatorView> {
   void dispose() {
     _heightController.dispose();
     _widthController.dispose();
-    _thicknessController.dispose();
     _quantityController.dispose();
-    _perimeterController.dispose();
+    _frameHeightController.dispose();
+    _frameWidthController.dispose();
+    _frameQuantityController.dispose();
 
     if (_ownsViewModel) {
       _viewModel.dispose();
@@ -107,9 +112,10 @@ class _CalculatorViewState extends State<CalculatorView> {
                         viewModel: _viewModel,
                         heightController: _heightController,
                         widthController: _widthController,
-                        thicknessController: _thicknessController,
                         quantityController: _quantityController,
-                        perimeterController: _perimeterController,
+                        frameHeightController: _frameHeightController,
+                        frameWidthController: _frameWidthController,
+                        frameQuantityController: _frameQuantityController,
                       ),
                       const SizedBox(height: 20),
                       EstimateCard(viewModel: _viewModel),
