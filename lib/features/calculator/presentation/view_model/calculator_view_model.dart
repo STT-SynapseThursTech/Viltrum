@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:viltrum/features/calculator/data/datasources/calculator_defaults_data_source.dart';
 import 'package:viltrum/features/calculator/domain/entities/calculator_selection_options.dart';
+import 'package:viltrum/features/calculator/domain/entities/calculator_service_type.dart';
 import 'package:viltrum/features/calculator/domain/entities/glass_calculator_estimate.dart';
 import 'package:viltrum/features/calculator/domain/entities/glass_calculator_input.dart';
 import 'package:viltrum/features/calculator/domain/use_cases/calculate_glass_estimate.dart';
@@ -16,6 +17,7 @@ class CalculatorViewModel extends ChangeNotifier {
        _calculateGlassEstimate =
            calculateGlassEstimate ?? const CalculateGlassEstimate() {
     final initialInput = _defaultsDataSource.initialInput;
+    _serviceType = initialInput.serviceType;
     _includePanel = initialInput.includePanel;
     _includeFrame = initialInput.includeFrame;
     _glassOption = initialInput.glassOption;
@@ -28,6 +30,7 @@ class CalculatorViewModel extends ChangeNotifier {
     _frameWidthText = _formatNumber(initialInput.frameWidthCm);
     _frameQuantityText = initialInput.frameQuantity.toString();
     _finishColor = initialInput.finishColor;
+    _installationDetails = initialInput.installationDetails;
     _estimate = _calculateGlassEstimate(_buildInput());
   }
 
@@ -36,6 +39,7 @@ class CalculatorViewModel extends ChangeNotifier {
 
   CalculatorQuoteSection _selectedSection = CalculatorQuoteSection.panel;
 
+  late CalculatorServiceType _serviceType;
   late bool _includePanel;
   late bool _includeFrame;
 
@@ -50,6 +54,7 @@ class CalculatorViewModel extends ChangeNotifier {
   late String _frameWidthText;
   late String _frameQuantityText;
   late String _finishColor;
+  late InstallationDetails _installationDetails;
 
   late GlassCalculatorEstimate _estimate;
 
@@ -64,6 +69,11 @@ class CalculatorViewModel extends ChangeNotifier {
   List<String> get finishColors => _defaultsDataSource.finishColors;
 
   CalculatorQuoteSection get selectedSection => _selectedSection;
+  CalculatorServiceType get serviceType => _serviceType;
+
+  bool get isSaleOnly => _serviceType == CalculatorServiceType.saleOnly;
+  bool get isHomeInstallation =>
+      _serviceType == CalculatorServiceType.homeInstallation;
 
   bool get includePanel => _includePanel;
   bool get includeFrame => _includeFrame;
@@ -82,25 +92,57 @@ class CalculatorViewModel extends ChangeNotifier {
   String get frameQuantityText => _frameQuantityText;
   String get finishColor => _finishColor;
 
+  InstallationDetails get installationDetails => _installationDetails;
+  String get installationAddressText => _installationDetails.address;
+
   GlassCalculatorEstimate get estimate => _estimate;
 
-  String get areaPerUnitText =>
-      '${_estimate.areaPerUnitM2.toStringAsFixed(2)} m2';
+  String get squareFeetPerUnitText =>
+      '${_estimate.squareFeetPerUnit.toStringAsFixed(2)} pie2';
 
-  String get totalAreaText => '${_estimate.totalAreaM2.toStringAsFixed(2)} m2';
+  String get totalSquareFeetText =>
+      '${_estimate.totalSquareFeet.toStringAsFixed(2)} pie2';
 
   String get totalAreaLabel => 'Area total (${_quantityForLabel()} unid.)';
 
-  String get estimatedWeightText =>
-      '${_estimate.estimatedWeightKg.toStringAsFixed(1)} kg';
+  String get pricePerSquareFootText {
+    final price = _estimate.pricePerSquareFoot;
+    if (price == null) {
+      return 'Precio no configurado';
+    }
 
-  String get glassSubtotalText => _formatCurrency(_estimate.glassSubtotal);
+    return '${formatCurrency(price)} / pie2';
+  }
 
-  String get frameSubtotalText => _formatCurrency(_estimate.frameSubtotal);
+  String get saleOnlyTotalText {
+    final total = _estimate.saleOnlyTotal;
+    if (!_estimate.hasValidProductDimensions) {
+      return 'Ingresa ancho, alto y cantidad';
+    }
 
-  String get totalText => _formatCurrency(_estimate.total);
+    if (!_estimate.hasConfiguredProductPrice || total == null) {
+      return 'Precio no configurado';
+    }
 
-  String get taxText => 'Inc. ${(_estimate.taxRate * 100).round()}% IVA';
+    return formatCurrency(total);
+  }
+
+  String get installationBasePriceText {
+    final price = _estimate.installationBasePrice;
+    if (price == null) {
+      return saleOnlyTotalText;
+    }
+
+    return formatCurrency(price);
+  }
+
+  String get installationFinalPriceText => 'Pendiente de calculo';
+
+  String get pendingText => 'Pendiente';
+
+  String get productSummaryText =>
+      '$glassType - ${widthText.isEmpty ? '0' : widthText} x '
+      '${heightText.isEmpty ? '0' : heightText} cm';
 
   void setSelectedSection(CalculatorQuoteSection section) {
     if (section == _selectedSection) {
@@ -109,6 +151,15 @@ class CalculatorViewModel extends ChangeNotifier {
 
     _selectedSection = section;
     notifyListeners();
+  }
+
+  void setServiceType(CalculatorServiceType serviceType) {
+    if (serviceType == _serviceType) {
+      return;
+    }
+
+    _serviceType = serviceType;
+    _recalculate();
   }
 
   void toggleIncludePanel() => setIncludePanel(!_includePanel);
@@ -191,6 +242,11 @@ class CalculatorViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setInstallationAddress(String value) {
+    _installationDetails = _installationDetails.copyWith(address: value);
+    _recalculate();
+  }
+
   void _recalculate() {
     _estimate = _calculateGlassEstimate(_buildInput());
     notifyListeners();
@@ -198,6 +254,7 @@ class CalculatorViewModel extends ChangeNotifier {
 
   GlassCalculatorInput _buildInput() {
     return GlassCalculatorInput(
+      serviceType: _serviceType,
       includePanel: _includePanel,
       includeFrame: _includeFrame,
       glassOption: _glassOption,
@@ -210,6 +267,7 @@ class CalculatorViewModel extends ChangeNotifier {
       frameWidthCm: _parseDouble(_frameWidthText),
       frameQuantity: _parseInt(_frameQuantityText),
       finishColor: _finishColor,
+      installationDetails: _installationDetails,
     );
   }
 
@@ -236,7 +294,8 @@ class CalculatorViewModel extends ChangeNotifier {
 
   int _quantityForLabel() => _parseInt(_quantityText);
 
-  String _formatCurrency(double value) => '\$${value.toStringAsFixed(2)}';
+  static String formatCurrency(double value) =>
+      'S/ ${value.toStringAsFixed(2)}';
 
   static String _formatNumber(double value) {
     if (value == value.roundToDouble()) {

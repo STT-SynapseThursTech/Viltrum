@@ -1,7 +1,9 @@
 import 'package:viltrum/features/calculator/domain/entities/calculator_selection_options.dart';
+import 'package:viltrum/features/calculator/domain/entities/calculator_service_type.dart';
 
 class GlassCalculatorInput {
   const GlassCalculatorInput({
+    required this.serviceType,
     required this.includePanel,
     required this.includeFrame,
     required this.glassOption,
@@ -14,8 +16,10 @@ class GlassCalculatorInput {
     required this.frameWidthCm,
     required this.frameQuantity,
     required this.finishColor,
+    required this.installationDetails,
   });
 
+  final CalculatorServiceType serviceType;
   final bool includePanel;
   final bool includeFrame;
   final GlassOption glassOption;
@@ -28,4 +32,5 @@ class GlassCalculatorInput {
   final double frameWidthCm;
   final int frameQuantity;
   final String finishColor;
+  final InstallationDetails installationDetails;
 }

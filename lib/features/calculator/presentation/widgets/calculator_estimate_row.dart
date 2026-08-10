@@ -37,14 +37,18 @@ class CalculatorEstimateRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          Text(
-            value,
-            textAlign: TextAlign.right,
-            style: TextStyle(
-              color: CalculatorColors.textDark,
-              fontSize: compact ? 16 : 16,
-              fontWeight: emphasized ? FontWeight.w800 : FontWeight.w700,
-              letterSpacing: 0,
+          Flexible(
+            child: Text(
+              value,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                color: CalculatorColors.textDark,
+                fontSize: compact ? 16 : 16,
+                fontWeight: emphasized ? FontWeight.w800 : FontWeight.w700,
+                letterSpacing: 0,
+              ),
             ),
           ),
         ],

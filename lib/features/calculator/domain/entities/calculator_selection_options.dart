@@ -9,6 +9,7 @@ class GlassOption {
     required this.thicknessMm,
     required this.label,
     this.finish,
+    this.pricePerSquareFoot,
   });
 
   final String id;
@@ -16,6 +17,7 @@ class GlassOption {
   final double thicknessMm;
   final String label;
   final String? finish;
+  final double? pricePerSquareFoot;
 }
 
 class GlassCategory {

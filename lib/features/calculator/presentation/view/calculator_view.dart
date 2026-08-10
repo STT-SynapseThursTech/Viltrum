@@ -4,6 +4,8 @@ import 'package:viltrum/features/calculator/presentation/widgets/calculator_colo
 import 'package:viltrum/features/calculator/presentation/widgets/calculator_specifications_card.dart';
 import 'package:viltrum/features/calculator/presentation/widgets/estimate_card.dart';
 import 'package:viltrum/features/calculator/presentation/widgets/include_segments.dart';
+import 'package:viltrum/features/calculator/presentation/widgets/installation_details_card.dart';
+import 'package:viltrum/features/calculator/presentation/widgets/service_type_selector.dart';
 import 'package:viltrum/shared/widgets/vitrum_app_bar.dart';
 import 'package:viltrum/shared/widgets/vitrum_bottom_navigation_bar.dart';
 
@@ -26,6 +28,7 @@ class _CalculatorViewState extends State<CalculatorView> {
   late final TextEditingController _frameHeightController;
   late final TextEditingController _frameWidthController;
   late final TextEditingController _frameQuantityController;
+  late final TextEditingController _installationAddressController;
 
   @override
   void initState() {
@@ -45,6 +48,9 @@ class _CalculatorViewState extends State<CalculatorView> {
     _frameQuantityController = TextEditingController(
       text: _viewModel.frameQuantityText,
     );
+    _installationAddressController = TextEditingController(
+      text: _viewModel.installationAddressText,
+    );
   }
 
   @override
@@ -55,6 +61,7 @@ class _CalculatorViewState extends State<CalculatorView> {
     _frameHeightController.dispose();
     _frameWidthController.dispose();
     _frameQuantityController.dispose();
+    _installationAddressController.dispose();
 
     if (_ownsViewModel) {
       _viewModel.dispose();
@@ -101,6 +108,11 @@ class _CalculatorViewState extends State<CalculatorView> {
                         ),
                       ),
                       const SizedBox(height: 20),
+                      ServiceTypeSelector(
+                        value: _viewModel.serviceType,
+                        onChanged: _viewModel.setServiceType,
+                      ),
+                      const SizedBox(height: 16),
                       IncludeSegments(
                         panelSelected: _viewModel.includePanel,
                         frameSelected: _viewModel.includeFrame,
@@ -117,6 +129,13 @@ class _CalculatorViewState extends State<CalculatorView> {
                         frameWidthController: _frameWidthController,
                         frameQuantityController: _frameQuantityController,
                       ),
+                      if (_viewModel.isHomeInstallation) ...[
+                        const SizedBox(height: 14),
+                        InstallationDetailsCard(
+                          viewModel: _viewModel,
+                          addressController: _installationAddressController,
+                        ),
+                      ],
                       const SizedBox(height: 20),
                       EstimateCard(viewModel: _viewModel),
                     ],

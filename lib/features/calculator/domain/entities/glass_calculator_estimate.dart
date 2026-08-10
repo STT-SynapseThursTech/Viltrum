@@ -1,19 +1,21 @@
 class GlassCalculatorEstimate {
   const GlassCalculatorEstimate({
-    required this.areaPerUnitM2,
-    required this.totalAreaM2,
-    required this.estimatedWeightKg,
-    required this.glassSubtotal,
-    required this.frameSubtotal,
-    required this.taxRate,
-    required this.total,
+    required this.squareFeetPerUnit,
+    required this.totalSquareFeet,
+    required this.pricePerSquareFoot,
+    required this.saleOnlyTotal,
+    required this.hasConfiguredProductPrice,
+    required this.hasValidProductDimensions,
+    required this.installationBasePrice,
+    required this.installationFinalPrice,
   });
 
-  final double areaPerUnitM2;
-  final double totalAreaM2;
-  final double estimatedWeightKg;
-  final double glassSubtotal;
-  final double frameSubtotal;
-  final double taxRate;
-  final double total;
+  final double squareFeetPerUnit;
+  final double totalSquareFeet;
+  final double? pricePerSquareFoot;
+  final double? saleOnlyTotal;
+  final bool hasConfiguredProductPrice;
+  final bool hasValidProductDimensions;
+  final double? installationBasePrice;
+  final double? installationFinalPrice;
 }

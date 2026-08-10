@@ -43,6 +43,42 @@ class CalculatorTextInput extends StatelessWidget {
   }
 }
 
+class CalculatorTextArea extends StatelessWidget {
+  const CalculatorTextArea({
+    super.key,
+    required this.label,
+    required this.controller,
+    this.onChanged,
+    this.hintText,
+  });
+
+  final String label;
+  final TextEditingController controller;
+  final ValueChanged<String>? onChanged;
+  final String? hintText;
+
+  @override
+  Widget build(BuildContext context) {
+    return _CalculatorFieldShell(
+      label: label,
+      child: TextField(
+        controller: controller,
+        onChanged: onChanged,
+        keyboardType: TextInputType.streetAddress,
+        textInputAction: TextInputAction.done,
+        minLines: 2,
+        maxLines: 3,
+        style: const TextStyle(
+          color: Colors.black,
+          fontSize: 14,
+          letterSpacing: 0,
+        ),
+        decoration: _fieldDecoration(hintText: hintText),
+      ),
+    );
+  }
+}
+
 class CalculatorDropdownField extends StatelessWidget {
   const CalculatorDropdownField({
     super.key,

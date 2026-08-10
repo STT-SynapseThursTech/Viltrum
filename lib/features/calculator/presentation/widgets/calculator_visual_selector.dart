@@ -150,7 +150,7 @@ class _GlassSelectorSheetState extends State<_GlassSelectorSheet> {
           _SelectorTile(
             icon: _iconForGlass(option),
             label: _shortGlassLabel(option),
-            subtitle: option.label,
+            subtitle: _glassSubtitle(option),
             selected: option.id == widget.selectedOption.id,
             onTap: () => Navigator.of(context).pop(option),
           ),
@@ -191,6 +191,15 @@ class _GlassSelectorSheetState extends State<_GlassSelectorSheet> {
     }
 
     return option.label.replaceFirst('Espejo ', '');
+  }
+
+  String _glassSubtitle(GlassOption option) {
+    final price = option.pricePerSquareFoot;
+    if (price == null) {
+      return 'Precio no configurado';
+    }
+
+    return 'S/ ${price.toStringAsFixed(2)} por pie2';
   }
 }
 

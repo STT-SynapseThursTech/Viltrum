@@ -1,4 +1,5 @@
 import 'package:viltrum/features/calculator/domain/entities/calculator_selection_options.dart';
+import 'package:viltrum/features/calculator/domain/entities/calculator_service_type.dart';
 import 'package:viltrum/features/calculator/domain/entities/glass_calculator_input.dart';
 
 class CalculatorDefaultsDataSource {
@@ -16,6 +17,7 @@ class CalculatorDefaultsDataSource {
       family: GlassFamily.frame,
       thicknessMm: 2,
       finish: 'normal',
+      pricePerSquareFoot: 5,
       label: 'Vidrio para marco 2 mm Normal',
     ),
     GlassOption(
@@ -23,12 +25,21 @@ class CalculatorDefaultsDataSource {
       family: GlassFamily.frame,
       thicknessMm: 2,
       finish: 'mate_difuso',
+      pricePerSquareFoot: 12,
       label: 'Vidrio para marco 2 mm Mate / Difuso',
+    ),
+    GlassOption(
+      id: 'glass-3',
+      family: GlassFamily.glass,
+      thicknessMm: 3,
+      pricePerSquareFoot: 7,
+      label: 'Vidrio 3 mm',
     ),
     GlassOption(
       id: 'glass-4',
       family: GlassFamily.glass,
       thicknessMm: 4,
+      pricePerSquareFoot: 9,
       label: 'Vidrio 4 mm',
     ),
     GlassOption(
@@ -42,30 +53,44 @@ class CalculatorDefaultsDataSource {
       id: 'glass-6',
       family: GlassFamily.glass,
       thicknessMm: 6,
+      pricePerSquareFoot: 12,
       label: 'Vidrio 6 mm',
+    ),
+    GlassOption(
+      id: 'glass-6-bronze',
+      family: GlassFamily.glass,
+      thicknessMm: 6,
+      finish: 'bronce',
+      pricePerSquareFoot: 13,
+      label: 'Vidrio 6 mm Bronce',
     ),
     GlassOption(
       id: 'glass-8',
       family: GlassFamily.glass,
       thicknessMm: 8,
+      pricePerSquareFoot: 15,
       label: 'Vidrio 8 mm',
     ),
     GlassOption(
-      id: 'glass-10',
+      id: 'glass-8-bronze',
       family: GlassFamily.glass,
-      thicknessMm: 10,
-      label: 'Vidrio 10 mm',
+      thicknessMm: 8,
+      finish: 'bronce',
+      pricePerSquareFoot: 18,
+      label: 'Vidrio 8 mm Bronce',
     ),
     GlassOption(
       id: 'mirror-2',
       family: GlassFamily.mirror,
       thicknessMm: 2,
+      pricePerSquareFoot: 7,
       label: 'Espejo 2 mm',
     ),
     GlassOption(
       id: 'mirror-3',
       family: GlassFamily.mirror,
       thicknessMm: 3,
+      pricePerSquareFoot: 9,
       label: 'Espejo 3 mm',
     ),
     GlassOption(
@@ -73,6 +98,7 @@ class CalculatorDefaultsDataSource {
       family: GlassFamily.mirror,
       thicknessMm: 4,
       finish: 'llano',
+      pricePerSquareFoot: 12,
       label: 'Espejo 4 mm Llano',
     ),
     GlassOption(
@@ -80,6 +106,7 @@ class CalculatorDefaultsDataSource {
       family: GlassFamily.mirror,
       thicknessMm: 4,
       finish: 'biselado',
+      pricePerSquareFoot: 20,
       label: 'Espejo 4 mm Biselado',
     ),
     GlassOption(
@@ -171,6 +198,7 @@ class CalculatorDefaultsDataSource {
   ];
 
   GlassCalculatorInput get initialInput => GlassCalculatorInput(
+    serviceType: CalculatorServiceType.saleOnly,
     includePanel: true,
     includeFrame: false,
     glassOption: glassOptions.firstWhere((option) => option.id == 'glass-6'),
@@ -185,5 +213,6 @@ class CalculatorDefaultsDataSource {
     frameWidthCm: 80,
     frameQuantity: 1,
     finishColor: finishColors.first,
+    installationDetails: const InstallationDetails(address: ''),
   );
 }
